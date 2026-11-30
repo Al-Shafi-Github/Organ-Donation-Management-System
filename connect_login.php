@@ -5,10 +5,14 @@ $x = $_POST['PASS_WORD'];
 
 //connection to database server
 $con = new mysqli('localhost', 'root', '', 'organdb');
+$login_stmt = $con->prepare("SELECT * FROM registration WHERE EMAIL = ? AND PASS_WORD = ?");
+$login_stmt->bind_param("ss", $EMAIL, $x);
+$login_stmt->execute();
+$login_result = $login_stmt->get_result();
 if ($EMAIL == "admin@gmail" && $x == "admin") {
     header("location:dashboard.php");
 } 
-else if (mysqli_num_rows(mysqli_query($con, "SELECT * FROM registration WHERE EMAIL = '$EMAIL' AND PASS_WORD = '$x'")) > 0)
+else if (mysqli_num_rows($login_result) > 0)
 { 
 ?>
 
