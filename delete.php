@@ -1,14 +1,24 @@
 <?php
-    $connection = mysqli_connect('localhost','root','','organdb');
-    $recv = $_REQUEST['REGISTRATION_ID'];
-    $query = "DELETE FROM registration WHERE REGISTRATION_ID = $recv";
 
+require_once __DIR__ . '/app.php';
 
-    $run_delete_query = mysqli_query($connection,$query);
-    if($run_delete_query){
-        header("location:dashboard.php?deleted");
+require_post();
+require_user(true);
+verify_csrf();
+$id = post_int('REGISTRATION_ID', 1, 4294967295);
+
+try {
+    $connection = db();
+    $connection->execute_query('DELETE FROM registration WHERE REGISTRATION_ID = ? AND is_admin = FALSE', [$id]);
+} catch (mysqli_sql_exception $exception) {
+    if ($exception->getCode() === 1451) {
+        fail(409, 'This account has dependent records in the database.');
     }
 
+    throw $exception;
+}
 
-?>
-
+if ($connection->affected_rows !== 1) {
+    fail(404, 'No deletable account was found.');
+}
+redirect('dashboard.php');

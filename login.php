@@ -1,3 +1,7 @@
+<?php
+require_once __DIR__ . '/app.php';
+start_session();
+?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -8,7 +12,6 @@
     <title>Log In</title>
 
     
-</head>
 </head>
 
 <body>
@@ -22,21 +25,27 @@
 </div>
 
 <form action="connect_login.php" method="post" name="myform">
+    <?= csrf_field() ?>
             <!-- Imported from -->
     
  <div class="wrapper">
     <div class="title">
       Log In
     </div>
+    <?php if (isset($_GET['registered'])): ?>
+      <p role="status">Account created. Log in below.</p>
+    <?php elseif (isset($_GET['failed'])): ?>
+      <p role="alert">The email or password is incorrect.</p>
+    <?php endif; ?>
     <div class="form">
       
        <div class="inputfield">
           <label for="exampleInputEmail1">Email Address</label>
-          <input type="email" id="exampleInputEmail1" class="input" placeholder="Email" name="EMAIL" required>
+          <input type="email" id="exampleInputEmail1" class="input" placeholder="Email" autocomplete="username" name="EMAIL" required>
        </div> 
        <div class="inputfield">
-          <label for="exampleInputEmail1">Password</label>
-          <input type="password" class="input" placeholder="Password" name="PASS_WORD" required>
+          <label for="password">Password</label>
+          <input type="password" id="password" class="input" autocomplete="current-password" placeholder="Password" name="PASS_WORD" required>
        </div>  
       
       <div class="inputfield">

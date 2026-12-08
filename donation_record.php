@@ -1,6 +1,25 @@
 <?php
-    
-    $user = $_REQUEST['EMAIL'];
+require_once __DIR__ . '/app.php';
+$user = require_user();
+
+if (is_post()) {
+    verify_csrf();
+    db()->execute_query(
+        'INSERT INTO donation_record (REGISTRATION_ID, ORGAN_TYPEd, BLOOD_GROUPd, QUANTITYd, short_note)
+         VALUES (?, ?, ?, ?, ?)',
+        [
+            $user['REGISTRATION_ID'], post_option('ORGAN_TYPEd', RECORD_ORGANS), post_option('BLOOD_GROUPd', BLOOD_GROUPS),
+            post_int('QUANTITYd', 1, 7), post_text('short_note', 1000, false),
+        ]
+    );
+    redirect('donation_record.php?added');
+}
+
+$records = db()->execute_query(
+    'SELECT last_donated, ORGAN_TYPEd, BLOOD_GROUPd, QUANTITYd, short_note FROM donation_record
+     WHERE REGISTRATION_ID = ? ORDER BY last_donated DESC',
+    [$user['REGISTRATION_ID']]
+);
 ?>
 
 <!DOCTYPE html>
@@ -10,10 +29,9 @@
     <meta charset="UTF-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/css/bootstrap.min.css" integrity="sha384-ggOyR0iXCbMQv3Xipma34MD+dH/1fQ784/j6cY/iJTQUOhcWr7x9JvoRxT2MZw1T" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX" crossorigin="anonymous">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="css/bootstrap.css">
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <title>Organ Donation</title>
     
@@ -23,25 +41,25 @@
 <div style="font-family: 'Poppins', sans-serif; font-weight:400">
         <header class="sticky-top">
             <nav class="navbar navbar-expand-sm  justify-content-between" style="background-color: #212529;">
-                <a href="logged_in.php?EMAIL=<?php echo $user?>" class="navbar-brand" style="font-weight:700; color:White;">
+                <a href="logged_in.php" class="navbar-brand" style="font-weight:700; color:White;">
                    Home
                 </a>
                 <a  class="navbar-brand" style="font-weight:700;color:White;">
                    ORGAN DONATION
                 </a>
-                <a class="btn btn-warning" href="index.php" role="button">Log out</a>
+                <form action="logout.php" method="post" class="m-0">
+                    <?= csrf_field() ?>
+                    <button type="submit" class="btn btn-warning">Log out</button>
+                </form>
 
             </nav>
         </header>
 
-        <div class="head">
+        <div class="head py-4">
             <div class="container">
                 <div class="row text-center">
                     <div class="col-12 col-sm-6 col-lg-5 col-xl-4 m-auto">
-                        <h3 class="text-left" style="font-size:30px;font-family: 'Poppins', sans-serif; font-weight:700; color:azure;">Donation Record</h3>
-                    </div>
-                    <div class="col-12 col-sm-6 col-lg-5 col-xl-4 m-auto pt-4 pt-sm-0">
-                        <div class="su-inner-banner-img"><img alt="image" class="img-fluid" style="padding: 25px 0px 25px;" src="images/recorddata.png"></div>
+                        <h3 class="text-start" style="font-size:30px;font-family: 'Poppins', sans-serif; font-weight:700; color:#212529;">Donation Record</h3>
                     </div>
                 </div>
             </div>
@@ -49,42 +67,17 @@
         <!-- Banner -->
 
         <section class="container-fluid">
-            <section class="row jumbotron justify-content-center">
-                <section class="col-l4 col-sm-6">
-                    <?php
-                    $qu1 = "SELECT * FROM registration WHERE EMAIL = '$user'";
-                    $con = new mysqli('localhost', 'root', '', 'organdb');
-                    $values = mysqli_query($con, $qu1);
-                    $id = "";
-                    while ($row = mysqli_fetch_assoc($values)) {
-                        $id = $row['REGISTRATION_ID'];
-                    }
-                    if (isset($_POST['submit'])) {
-                        $organ_typeD = $_POST['ORGAN_TYPEd'];
-                        $bloodgroupD = $_POST['BLOOD_GROUPd'];
-                        $quantityD = $_POST['QUANTITYd'];
-                        $short_note = $_POST['short_note'];
-                        $con = new mysqli('localhost', 'root', '', 'organdb');
-                        $stmt = $con->prepare("INSERT INTO donation_record(REGISTRATION_ID,ORGAN_TYPEd,BLOOD_GROUPd,QUANTITYd,short_note)
-                            values(?,?,?,?,?)");
-                        $stmt->bind_param("issis", $id,$organ_typeD,$bloodgroupD,$quantityD,$short_note);
-                        $stmt->execute();
-                        // echo "RECORD Succesfull";
-                        $stmt->close();
-                        $con->close();
-                        
-                        ?>
-                        <div class="alert alert-success" role="alert">
-                                            RECORD creation Succesfull
-                                        </div>
-                        <?php
-                    }
-                    ?>
-                    <form action="" method="post" name="myform">
+            <section class="row py-4 mb-4 bg-light justify-content-center">
+                <section class="col-12 col-sm-6">
+                    <?php if (isset($_GET['added'])): ?>
+                        <div class="alert alert-success" role="status">Donation record added.</div>
+                    <?php endif; ?>
+                    <form method="post">
+                        <?= csrf_field() ?>
                     <div class="mb-4">
                             <label for="exampleInputPassword1" class="form-label">Organ Type</label>
                             <div>
-                                <select class="form-select" aria-label="Default select example" name="ORGAN_TYPEd">
+                                <select class="form-select" aria-label="Default select example" name="ORGAN_TYPEd" required>
                                     <option selected disabled>Select Group </option>
                                     <option value="Kidney">Kidney</option>
                                     <option value="Liver">Liver</option>
@@ -100,7 +93,7 @@
                         <div class="mb-4">
                             <label for="exampleInputPassword1" class="form-label">Blood Group</label>
                             <div>
-                                <select class="form-select" aria-label="Default select example" name="BLOOD_GROUPd">
+                                <select class="form-select" aria-label="Default select example" name="BLOOD_GROUPd" required>
                                     <option selected disabled> Select Group </option>
                                     <option value="A+">A+</option>
                                     <option value="A-">A-</option>
@@ -117,7 +110,7 @@
                         <div class="mb-4">
                             <label for="exampleInputPassword1" class="form-label">Quantity</label>
                             <div>
-                                <select class="form-select" aria-label="Default select example" name="QUANTITYd">
+                                <select class="form-select" aria-label="Default select example" name="QUANTITYd" required>
                                     <option selected disabled> Select Quantity</option>
                                     <option value="1">1</option>
                                     <option value="2">2</option>
@@ -141,48 +134,29 @@
                 </section>
             </section>
             <div>
-                <h3 class="font-weight-bolder text-center">My History</h3>
+                <h3 class="fw-bolder text-center">My History</h3>
                 <table class="table my-3">
-                    <thead class="thead-dark">
+                    <thead class="table-dark">
                         <th>Donation Date</th>
                         <th>Organ Type</th>
                         <th>Blood Group</th>
                         <th>Quantity</th>
                         <th>Note</th>
                     </thead>
-
-                        <?php
-                        $con = new mysqli('localhost', 'root', '', 'organdb');
-                        $qu2 = "SELECT * FROM donation_record WHERE REGISTRATION_ID = '$id'";
-                        $val = mysqli_query($con, $qu2);
-                        while ($row = mysqli_fetch_assoc($val)) {
-                            $donation = $row['last_donated'];
-                            $organ_typed= $row ['ORGAN_TYPEd'];
-                            $grp = $row['BLOOD_GROUPd'];
-                            $quan = $row['QUANTITYd'];
-                            $note = $row['short_note'];
-                        ?>
                     <tbody>
-                        <tr>
-                            <td><?php echo $donation;?></td>
-                            <td><?php echo $organ_typed;?></td>
-                            <td><?php echo $grp;?></td>
-                            <td><?php echo $quan;?></td>
-                            <td><?php echo $note;?></td>
-                        </tr>
+                        <?php foreach ($records as $record): ?>
+                            <tr>
+                                <td><?= escape($record['last_donated']) ?></td>
+                                <td><?= escape($record['ORGAN_TYPEd']) ?></td>
+                                <td><?= escape($record['BLOOD_GROUPd']) ?></td>
+                                <td><?= escape($record['QUANTITYd']) ?></td>
+                                <td><?= escape($record['short_note']) ?></td>
+                            </tr>
+                        <?php endforeach; ?>
                     </tbody>
-                <?php
-
-                        }
-                ?>
-                
                 </table>
           </div>
     </div>
-    <script src="js/bootstrap.js"></script>
-    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/js/bootstrap.min.js" integrity="sha384-JjSmVgyd0p3pXB1rRibZUAYoIIy6OrQ6VrjIEaFf/nJGzIxFDsf4x0xIM+B07jRM" crossorigin="anonymous"></script>
-    <script src="https://code.jquery.com/jquery-3.3.1.slim.min.js" integrity="sha384-q8i/X+965DzO0rT7abK41JStQIAqVgRVzpbzo5smXKp4YfRvH+8abtTE1Pi6jizo" crossorigin="anonymous"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.14.7/umd/popper.min.js" integrity="sha384-UO2eT0CpHqdSJQ6hJty5KVphtPhzWj9WO1clHTMGa3JDZwrnQq4sF86dIHNDz0W1" crossorigin="anonymous"></script>
 </body>
 
 </html>
