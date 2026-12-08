@@ -5,13 +5,10 @@
   <meta charset="utf-8">
   <meta http-equiv="X-UA-Compatible" content="IE=edge">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Organ Donation Sytem</title>
+  <title>Organ Donation System</title>
                                                          <!-- Icon needed -->
-  <link rel="stylesheet" href="css/style.css">
   
  
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.14.0/css/all.min.css">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/ionicons/2.0.1/css/ionicons.min.css">
     
 </head>
 
@@ -32,9 +29,6 @@
   </header>
 
   <section class="home">
-  
-    <video class="video-slide active" src="Organ Main.mp4" autoplay muted loop></video>
-
     <div class="content active">
       <h1 style="color: red">Donate Organ <br>Save a life</h1>
      
@@ -49,13 +43,12 @@
 
     </div>
    
-    <div class="media-icons">
-      <a href="#"><i class="fab fa-facebook-f"></i></a>
-      <a href="#"><i class="fab fa-instagram"></i></a>
-      <a href="#"><i class="fab fa-twitter"></i></a>
-    </div>
 
   <style>
+    .home {
+      padding: 2rem 1.5rem;
+      background: linear-gradient(#fff5eedd, #fff5ee80), url("images/01.jpg") center / cover;
+    }
   /*Login And Sign Up Button Style Start*/
   body {
       background: #FFF5EE;

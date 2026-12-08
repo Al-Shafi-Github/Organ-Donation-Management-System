@@ -1,5 +1,6 @@
 <?php
-    $EMAIL = $_REQUEST['EMAIL'];
+require_once __DIR__ . '/app.php';
+$user = require_user();
 ?>
 
 
@@ -10,11 +11,8 @@
   <meta charset="utf-8">
   <meta http-equiv="X-UA-Compatible" content="IE=edge">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Organ Donation Sytem</title>
+  <title>Organ Donation System</title>
   <!-- Icon needed -->
-  <link rel="stylesheet" href="css/style.css">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.14.0/css/all.min.css">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/ionicons/2.0.1/css/ionicons.min.css">
     
 </head>
 
@@ -26,7 +24,10 @@
       <div class="navigation-items">
         <a href="#">Home</a>
         <a href="#">Our Vision</a>
-        <a href="available_to_donate.php?EMAIL=<?php echo $EMAIL?>">Donate Organ</a>
+        <a href="available_to_donate.php">Donate Organ</a>
+        <?php if ((int) $user['is_admin']): ?>
+        <a href="dashboard.php">Dashboard</a>
+        <?php endif; ?>
         <a href="FAQ.php">FAQ's</a>
         <a href="#">Contact</a>
       </div>
@@ -34,27 +35,26 @@
   </header>
 
   <section class="home">
-  
-    <video class="video-slide active" src="Organ Main.mp4" autoplay muted loop></video>
-
     <div class="content active">
        <h1 style="color: black">Welcome! <br>Feel Free to Donate</h1>
      
        <div class="center">
           <div class="btn-1">
-            <a href="index.php"><span>Log Out</span></a>
+            <form action="logout.php" method="post">
+              <?= csrf_field() ?>
+              <button type="submit"><span>Log out</span></button>
+            </form>
           </div>
        </div>
 
     </div>
    
-    <div class="media-icons">
-      <a href="#"><i class="fab fa-facebook-f"></i></a>
-      <a href="#"><i class="fab fa-instagram"></i></a>
-      <a href="#"><i class="fab fa-twitter"></i></a>
-    </div>
 
   <style>
+    .home {
+      padding: 2rem 1.5rem;
+      background: linear-gradient(#fff5eedd, #fff5ee80), url("images/01.jpg") center / cover;
+    }
   /*Login And Sign Up Button Style Start*/
   body {
       background: #FFF5EE;
@@ -67,7 +67,7 @@
       font-size: 1rem;
     }
 
-    .btn-1,
+    .btn-1
     {
       width: 132px;
       height: 100px;
@@ -79,7 +79,7 @@
 
    
    
-    .btn-1 a
+    .btn-1 button
      {
       text-decoration: none;
       border: 2px solid #010100;
@@ -98,7 +98,7 @@
     }
 
     /* Button 1 styles */
-    .btn-1 a::before {
+    .btn-1 button::before {
       content: "";
       position: absolute;
       top: 5px;
@@ -111,11 +111,11 @@
       transform: scaleY(1);
     }
 
-    .btn-1 a:hover::before, {
+    .btn-1 button:hover::before {
       transform: scaleY(0);
     }
 
-    .btn-1 a::after {
+    .btn-1 button::after {
       content: "";
       position: absolute;
       left: 5px;
@@ -128,7 +128,7 @@
       transform: scaleX(1);
     }
 
-    .btn-1 a:hover::after {
+    .btn-1 button:hover::after {
       transform: scaleX(0);
     }
 
@@ -147,7 +147,7 @@
         <div class="card-text card_1">
         
           <h2>Request for Organ</h2>
-          <div class="value"><a href="organ_requests.php?EMAIL=<?php echo $EMAIL?> ">Request</a></div>
+          <div class="value"><a href="organ_requests.php">Request</a></div>
 
 
         </div>
@@ -158,7 +158,7 @@
         <div class="card-image card-2"></div>
          <div class="card-text card_2">
           <h2>Donate A Organ</h2>
-          <div class="value"><a href="available_to_donate.php?EMAIL=<?php echo $EMAIL?>  ">Donate</a></div>
+          <div class="value"><a href="available_to_donate.php">Donate</a></div>
          </div>
         </div>
       </div>
@@ -169,7 +169,7 @@
         <div class="card-image card-3"></div>
          <div class="card-text card_3">
           <h2>Donation Record</h2>
-          <div class="value"><a href="donation_record.php?EMAIL=<?php echo $EMAIL?>  ">Record</a></div>
+          <div class="value"><a href="donation_record.php">Record</a></div>
          </div>
         </div>
       </div>

@@ -1,6 +1,20 @@
 <?php
-    $user = $_REQUEST['EMAIL'];
-    
+require_once __DIR__ . '/app.php';
+$user = require_user();
+
+if (is_post()) {
+    verify_csrf();
+    db()->execute_query(
+        'INSERT INTO organ_requests (REGISTRATION_ID, ORGAN_TYPE, QUANTITY, BLOOD_GROUPn, REQUEST_TYPE, ADD_RESSn, ZIP_CODE, phoneN)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+        [
+            $user['REGISTRATION_ID'], post_option('ORGAN_TYPE', REQUEST_ORGANS), post_int('QUANTITY', 1, 7),
+            post_option('BLOOD_GROUPn', BLOOD_GROUPS), post_option('REQUEST_TYPE', ['Emergency', 'Not Emergency']),
+            post_text('ADD_RESSn', 255), post_text('ZIP_CODE', 20), post_text('phoneN', 32),
+        ]
+    );
+    redirect('organ_requests.php?added');
+}
 ?>
 
 <!DOCTYPE html>
@@ -19,55 +33,18 @@
 
  <div class="header ">
 
-<img  class="img-log" src="images/request.png" alt="new user icon">
+<img  class="img-log" src="images/bloo_drop.png" alt="">
 <div class="h2">
 <h3 CLASS="h3">Request For Organ</h3>
 </div>
 </div>
 
 
-<?php
-                      
-                        $query1 = "SELECT * FROM registration WHERE EMAIL = '$user'";
-                        $con = new mysqli('localhost','root','', 'organdb');
-                        $values = mysqli_query($con, $query1);
-                        $id = "";
-                        while ($row = mysqli_fetch_assoc($values)) {
-                            $id = $row['REGISTRATION_ID'];
-                          
-                        }
-                     
-
-                        if(isset($_POST['submit'])) {
-                            $ORGAN_TYPE = $_POST['ORGAN_TYPE'];
-                            $QUANTITY = $_POST['QUANTITY'];
-                            $BLOOD_GROUPn = $_POST['BLOOD_GROUPn'];
-                            $REQUEST_TYPE = $_POST['REQUEST_TYPE'];
-                            $ADD_RESSn = $_POST['ADD_RESSn'];
-                            $ZIP_CODE = $_POST['ZIP_CODE'];
-                            $PhoneN = $_POST['phoneN'];
-                            
-                            $con = new mysqli('localhost','root','','organdb');
-                          
-                            $stmt = $con->prepare("INSERT INTO organ_requests(REGISTRATION_ID,ORGAN_TYPE,QUANTITY,BLOOD_GROUPn,REQUEST_TYPE,ADD_RESSn,ZIP_CODE,phoneN)
-                            values(?,?,?,?,?,?,?,?)");
-                            $stmt->bind_param("isisssis",$id,$ORGAN_TYPE,$QUANTITY,$BLOOD_GROUPn,$REQUEST_TYPE,$ADD_RESSn,$ZIP_CODE,$PhoneN);
-                            $stmt->execute();
-                            // echo "Registered Succesfull";
-                            $stmt->close();
-                            $con->close();
-                            ?>
-                            <div class="alert alert-success" role="alert">
-                                  <h4 style="color:#fcc358;text-align:center;"> Your request has been Added successfully.</h4>
-                            </div>
-                            <?php
-                        }
-                            
-?>
-
-
-
+<?php if (isset($_GET['added'])): ?>
+    <p role="status" style="text-align:center">Your request was added.</p>
+<?php endif; ?>
 <form action = "" method = "post" name = "myform" class = "form-group">
+    <?= csrf_field() ?>
             <!-- Imported from -->
     
  <div class="wrapper">
@@ -78,7 +55,7 @@
        <div class="inputfield">
           <label for="request-select" >Organ Type</label>
           <div class="custom_select">
-            <select name=" ORGAN_TYPE" id="request-select" required>
+            <select name="ORGAN_TYPE" id="request-select" required>
               <option value="">Select</option>
               <option value="Heart">Heart</option>
               <option value="Kidneys">Kidneys</option>
@@ -110,7 +87,7 @@
        <div class="inputfield">
           <label for="blood-select" >Blood Group</label>
           <div class="custom_select">
-            <select name=" BLOOD_GROUPn" id="blood-select" required>
+            <select name="BLOOD_GROUPn" id="blood-select" required>
               <option value="">Select</option>
               <option value="A+">A+</option>
               <option value="A-">A-</option>
@@ -162,7 +139,7 @@
       <div class="inputfield">
         <input type="submit" name="submit" value="Submit" class="btn">
       </div>
-      <p class="alter" > Go BACK TO HOME? <a class= "home"  href="logged_in.php?EMAIL=<?php echo $user ?>">Home</a></p>
+      <p class="alter" > Go BACK TO HOME? <a class= "home"  href="logged_in.php">Home</a></p>
       
     </div> <!--class= alter-login -->
     

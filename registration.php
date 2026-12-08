@@ -1,3 +1,7 @@
+<?php
+require_once __DIR__ . '/app.php';
+start_session();
+?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -20,6 +24,7 @@
 </div>
 
 <form action = "connect.php" method = "post" name = "myform" class = "form-group">
+    <?= csrf_field() ?>
             <!-- Imported from -->
     
  <div class="wrapper">
@@ -43,7 +48,7 @@
        <div class="inputfield">
           <label for="blood-select" >Blood Group</label>
           <div class="custom_select">
-            <select name=" BLOOD_GROUPr" id="blood-select" required>
+            <select name="BLOOD_GROUPr" id="blood-select" required>
               <option value="">Select</option>
               <option value="A+">A+</option>
               <option value="A-">A-</option>
@@ -73,12 +78,12 @@
        </div> 
        <div class="inputfield">
           <label  for="password">Password</label>
-          <input type="password" class="input" id ="password" name="PASS_WORD"  required>
+          <input type="password" class="input" autocomplete="new-password" minlength="12" maxlength="72" id ="password" name="PASS_WORD"  required>
        </div> 
 
       <div class="inputfield">
           <label for="confirm_password">Confirm Password</label>
-          <input type="password" class="input" id ="confirm_password"  name="confirm_password" required>
+          <input type="password" class="input" autocomplete="new-password" minlength="12" maxlength="72" id ="confirm_password"  name="confirm_password" required>
        </div>
 
       <div class="inputfield">
