@@ -2,24 +2,17 @@
 
 A PHP and MySQL prototype that lets users submit organ requests, browse open requests by blood group, and keep a personal donation record. I started it in December 2021 as one of my first full-stack projects.
 
-<p align="center">
-  <img src="images/image%201.jpg" alt="Illustration from the original project showing a donation center" width="420">
-</p>
+![Original home page](https://github.com/Al-Shafi-Github/Organ-Donation-Management-System/assets/68460013/0862ba26-c16f-462f-824a-1d8564592bf6)
 
 ## Project history
 
-I wrote the original application without AI. The first frontend and authentication pages were committed on [December 9, 2021](https://github.com/Al-Shafi-Github/Organ-Donation-Management-System/commit/3f709ea303d528fdd3ceda50a0119c6f890b7e2d). By [January 20, 2022](https://github.com/Al-Shafi-Github/Organ-Donation-Management-System/commit/ceff482de46286aabb072a5e8b118015faee0592), I had connected the database and built the request, donation, and admin workflows. The 2026 security and compatibility update was AI-assisted.
+I committed the first frontend and authentication pages on [December 9, 2021](https://github.com/Al-Shafi-Github/Organ-Donation-Management-System/commit/3f709ea303d528fdd3ceda50a0119c6f890b7e2d). By [January 20, 2022](https://github.com/Al-Shafi-Github/Organ-Donation-Management-System/commit/ceff482de46286aabb072a5e8b118015faee0592), I had connected the database and built the request, donation, and admin workflows.
 
-<details>
-<summary>Original project screenshots</summary>
-
-![Original home page](https://github.com/Al-Shafi-Github/Organ-Donation-Management-System/assets/68460013/0862ba26-c16f-462f-824a-1d8564592bf6)
+## Screenshots
 
 ![Original home page, second view](https://github.com/Al-Shafi-Github/Organ-Donation-Management-System/assets/68460013/67f33c41-06b6-4a6b-8351-3bd5d8f4e92c)
 
 ![Original login page](https://github.com/Al-Shafi-Github/Organ-Donation-Management-System/assets/68460013/acb53bbd-1ad5-41b1-ae7c-9f2c2baebc60)
-
-</details>
 
 ## What you can try
 
